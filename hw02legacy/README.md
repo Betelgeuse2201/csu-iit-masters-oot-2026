@@ -1,7 +1,8 @@
-# hw02legacy. Стартовый код ДЗ2, задача 6
+# hw02legacy. ДЗ2, задача 6
 
-Унаследованный `ReturnReminder`: правила напоминаний — в javadoc класса. Внутри `run()` — `LocalDate.now()`,
-одиночка `RentalDatabase` и `new SmtpMailer(...)`, поэтому тестов нет. Условие — в [hw02/README.md](../hw02/README.md).
+`ReturnReminder` принимает `Clock`, `RentalSource` и `Mailer`. Конструктор без параметров использует системные
+часы, `RentalDatabase` и `SmtpMailer`. Правила напоминаний описаны в javadoc класса.
+Условие — в [hw02/README.md](../hw02/README.md).
 
 ## Запуск
 
@@ -9,4 +10,5 @@
 ./mvnw -pl hw02legacy test
 ```
 
-`ReturnReminderTest` выключен (`@Disabled`) — снимите, когда тест сможет пройти.
+`ReturnReminderTest` проверяет письма и суммы штрафов без базы и сети. `@FixedClock` передаёт тесту
+фиксированные часы с указанным смещением.
