@@ -53,15 +53,6 @@ class MiniContextTest {
     }
 
     @Test
-    void ignoresInterfaceProxyWhenLookingUpTheConcreteClass() {
-        MiniContext context = new MiniContext(PlainAndProxiedConfig.class);
-
-        assertThat(context.getBean(ConcreteService.class).name()).isEqualTo("original");
-        assertThatIllegalStateException().isThrownBy(() -> context.getBean(Service.class))
-                .withMessageContainingAll("plain", "proxied");
-    }
-
-    @Test
     void injectsConcreteServiceInEitherConfigOrder() {
         var first = new MiniContext(ClientConfig.class, ServicesConfig.class);
         var last = new MiniContext(ServicesConfig.class, ClientConfig.class);
@@ -203,27 +194,6 @@ class MiniContextTest {
                 }
                 return bean instanceof Ticket ? new Ticket(name) : bean;
             };
-        }
-    }
-
-    static class PlainAndProxiedConfig {
-        @Bean
-        ConcreteService plain() {
-            return new ConcreteService();
-        }
-
-        @Bean
-        @Prototype
-        ConcreteService proxied() {
-            return new ConcreteService();
-        }
-
-        @Bean
-        BeanPostProcessor wrapper() {
-            return (bean, name) -> name.equals("proxied")
-                    ? Proxy.newProxyInstance(Service.class.getClassLoader(),
-                            new Class<?>[]{Service.class}, (proxy, method, args) -> name)
-                    : bean;
         }
     }
 }

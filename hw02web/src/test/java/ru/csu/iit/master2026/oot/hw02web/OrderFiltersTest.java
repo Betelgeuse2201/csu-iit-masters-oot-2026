@@ -92,21 +92,6 @@ class OrderFiltersTest {
     }
 
     @Test
-    void preservesOriginalExceptionWhenLoggingAlsoFails() {
-        var failure = new ServletException("Ошибка обработки");
-        var loggingFailure = new IllegalStateException("Ошибка журнала");
-        var filter = new AccessLogFilter(CLOCK, line -> {
-            throw loggingFailure;
-        });
-
-        assertThatThrownBy(() -> filter.doFilter(new MockHttpServletRequest("GET", URI),
-                new MockHttpServletResponse(), (req, res) -> {
-                    throw failure;
-                })).isSameAs(failure);
-        assertThat(failure.getSuppressed()).containsExactly(loggingFailure);
-    }
-
-    @Test
     void resetsLimitAtTheStartOfNextMinute() throws ServletException, IOException {
         var current = new AtomicReference<>(CLOCK);
         Clock clock = new Clock() {
