@@ -6,11 +6,17 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import ru.csu.iit.master2026.oot.hw02orderflow.config.OrderFlowConfig;
-import ru.csu.iit.master2026.oot.hw02orderflow.domain.*;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Customer;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.CustomerId;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Email;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Pickup;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Promo;
 
 import java.time.Clock;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static ru.csu.iit.master2026.oot.hw02orderflow.domain.Money.rubles;
 
 class OrderFlowConfigTest {

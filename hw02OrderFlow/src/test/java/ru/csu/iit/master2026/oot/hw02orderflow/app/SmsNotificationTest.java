@@ -1,12 +1,22 @@
 package ru.csu.iit.master2026.oot.hw02orderflow.app;
 
 import org.junit.jupiter.api.Test;
-import ru.csu.iit.master2026.oot.hw02orderflow.domain.*;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Customer;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.CustomerId;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Email;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.ExpressDelivery;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
+import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderId;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.SmsNotifier;
-import ru.csu.iit.master2026.oot.hw02orderflow.vendor.sms.*;
+import ru.csu.iit.master2026.oot.hw02orderflow.vendor.sms.GatewayTimeoutException;
+import ru.csu.iit.master2026.oot.hw02orderflow.vendor.sms.SmsGatewayClient;
 
-import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static ru.csu.iit.master2026.oot.hw02orderflow.domain.Money.rubles;
 
 class SmsNotificationTest {
@@ -60,7 +70,7 @@ class SmsNotificationTest {
         verify(inner).orderShipped(order);
     }
 
-    static Order order(String name) {
+    private static Order order(String name) {
         return Order.builder()
                 .customer(new Customer(new CustomerId("c-1"), name, new Email("anna@example.ru"), "+79000000001"))
                 .item("Товар", 1, rubles(2990)).delivery(new ExpressDelivery()).build(new OrderId("ORD-1"));
