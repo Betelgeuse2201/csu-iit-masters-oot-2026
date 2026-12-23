@@ -4,10 +4,8 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -66,30 +64,26 @@ public final class MiniContext {
 
     private Object resolve(Class<?> type, List<BeanDefinition> path) {
         List<BeanDefinition> candidates = candidates(type);
-        Map<BeanDefinition, Object> prototypes = new HashMap<>();
-        if (candidates.size() > 1 && !processors.isEmpty()) {
-            candidates = candidates.stream()
-                    .filter(definition -> !definition.isPrototype() || definition.isPostProcessor()
-                            || type.isInstance(prototypes.computeIfAbsent(
-                                    definition, candidate -> createBean(candidate, path))))
-                    .toList();
+        List<String> names = new ArrayList<>();
+        Object result = null;
+        for (BeanDefinition candidate : candidates) {
+            if (processors.isEmpty() && candidates.size() > 1) {
+                names.add(candidate.name());
+                continue;
+            }
+            Object bean = createBean(candidate, path);
+            if (type.isInstance(bean)) {
+                names.add(candidate.name());
+                result = bean;
+            }
         }
-        if (candidates.isEmpty()) {
-            throw missingBean(type);
-        }
-        if (candidates.size() > 1) {
-            List<String> names = candidates.stream().map(BeanDefinition::name).toList();
+        if (names.size() > 1) {
             throw new IllegalStateException("Несколько бинов типа " + type.getSimpleName() + ": " + names);
         }
-        BeanDefinition selected = candidates.getFirst();
-        Object bean = prototypes.get(selected);
-        if (bean == null) {
-            bean = createBean(selected, path);
-        }
-        if (!type.isInstance(bean)) {
+        if (result == null) {
             throw missingBean(type);
         }
-        return bean;
+        return result;
     }
 
     private List<BeanDefinition> candidates(Class<?> type) {

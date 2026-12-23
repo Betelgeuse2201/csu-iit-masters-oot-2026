@@ -61,6 +61,43 @@ class MiniContextTest {
                 .withMessageContainingAll("plain", "proxied");
     }
 
+    @Test
+    void injectsConcreteServiceInEitherConfigOrder() {
+        var first = new MiniContext(ClientConfig.class, ServicesConfig.class);
+        var last = new MiniContext(ServicesConfig.class, ClientConfig.class);
+
+        for (var context : new MiniContext[]{first, last}) {
+            assertThat(context.getBean(Client.class).service()).isSameAs(context.getBean(ConcreteService.class));
+        }
+    }
+
+    record Client(ConcreteService service) {
+    }
+
+    static class ClientConfig {
+        @Bean
+        Client client(ConcreteService service) {
+            return new Client(service);
+        }
+    }
+
+    static class ServicesConfig {
+        @Bean
+        ConcreteService plain() {
+            return new ConcreteService();
+        }
+
+        @Bean
+        ConcreteService wrapped() {
+            return new ConcreteService();
+        }
+
+        @Bean
+        BeanPostProcessor wrapper() {
+            return (bean, name) -> name.equals("wrapped") ? (Service) () -> name : bean;
+        }
+    }
+
     record Ticket(String name) {
     }
 
