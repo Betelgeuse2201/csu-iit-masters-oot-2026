@@ -7,12 +7,4 @@ final class TestInfrastructure {
 
     final InMemoryOrderRepository orders = new InMemoryOrderRepository();
     final RecordingNotifier notifier = new RecordingNotifier();
-
-    public OrderRepository orders() {
-        return orders;
-    }
-
-    public Notifier notifier() {
-        return notifier;
-    }
 }

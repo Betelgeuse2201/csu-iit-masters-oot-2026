@@ -10,13 +10,11 @@ import java.util.List;
 /** Уведомления с выбором канала по правилам. */
 public final class ConsoleNotifier implements Notifier {
 
-    private static final Money SMS_FROM = Money.rubles(10_000);
-
     private final List<ChannelRule> rules;
     private final EmailRule email = new EmailRule();
 
     public ConsoleNotifier() {
-        this(List.of(new SmsForLargeOrders(SMS_FROM), new EmailRule()));
+        this(List.of(new SmsForLargeOrders(), new EmailRule()));
     }
 
     public ConsoleNotifier(List<ChannelRule> rules) {

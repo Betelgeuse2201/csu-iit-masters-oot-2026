@@ -13,7 +13,6 @@ import ru.csu.iit.master2026.oot.hw02orderflow.app.PayOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.PlaceOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.ShipOrder;
 import ru.csu.iit.master2026.oot.hw02orderflow.app.TextSalesReport;
-import ru.csu.iit.master2026.oot.hw02orderflow.domain.Money;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.ConsoleNotifier;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.EmailRule;
 import ru.csu.iit.master2026.oot.hw02orderflow.infra.InMemoryOrderRepository;
@@ -39,7 +38,7 @@ public class OrderFlowConfig {
     BroadcastNotifier notifier(Clock clock) {
         var console = new ConsoleNotifier(List.of(
                 new SmsForCustomers(Set.of()),
-                new SmsForLargeOrders(Money.rubles(10_000)),
+                new SmsForLargeOrders(),
                 new EmailRule()));
         return new BroadcastNotifier(List.of(new RefundNotifier(), console), clock);
     }

@@ -7,6 +7,10 @@ public final class SmsForLargeOrders implements ChannelRule {
 
     private final Money threshold;
 
+    public SmsForLargeOrders() {
+        this(Money.rubles(10_000));
+    }
+
     public SmsForLargeOrders(Money threshold) {
         this.threshold = threshold;
     }

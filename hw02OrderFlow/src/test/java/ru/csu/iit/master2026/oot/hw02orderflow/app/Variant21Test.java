@@ -52,6 +52,36 @@ class Variant21Test {
     }
 
     @Test
+    void recordsAllFailuresAndCountsNestedBroadcastAsOneMember() {
+        Order order = order("c-1", 3490);
+        Notifier sms = mock(Notifier.class);
+        Notifier email = mock(Notifier.class);
+        doThrow(new IllegalStateException("SMS")).when(sms).orderPaid(order);
+        doThrow(new IllegalStateException("Email")).when(email).orderPaid(order);
+        var inner = new BroadcastNotifier(List.of(sms, email), TestClocks.DEC_10);
+        var outer = new BroadcastNotifier(List.of(inner), TestClocks.DEC_10);
+
+        assertThatThrownBy(() -> outer.orderPaid(order))
+                .isInstanceOf(NotificationFailedException.class)
+                .hasCauseInstanceOf(NotificationFailedException.class);
+        assertThat(inner.failures()).hasSize(2);
+        assertThat(outer.failures()).hasSize(1);
+    }
+
+    @Test
+    void keepsFailuresAcrossNotifications() {
+        Order order = order("c-1", 3490);
+        Notifier sms = mock(Notifier.class);
+        doThrow(new IllegalStateException("Сбой")).when(sms).orderPaid(order);
+        var broadcast = new BroadcastNotifier(List.of(sms), TestClocks.DEC_10);
+
+        assertThatThrownBy(() -> broadcast.orderPaid(order)).isInstanceOf(NotificationFailedException.class);
+        broadcast.orderPlaced(order);
+
+        assertThat(broadcast.failures()).containsExactly("2026-12-10 10:00:00 orderPaid ORD-1 #1: Сбой");
+    }
+
+    @Test
     void usesFirstMatchingChannelAndKeepsEmailForPaymentAndCancellation() {
         Notifier notifier = new ConsoleNotifier(List.of(
                 new SmsForCustomers(Set.of(new CustomerId("c-2"))),

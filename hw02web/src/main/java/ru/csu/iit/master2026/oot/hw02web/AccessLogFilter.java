@@ -34,16 +34,20 @@ public final class AccessLogFilter implements Filter {
         try {
             chain.doFilter(request, response);
         } catch (IOException | ServletException | RuntimeException | Error failure) {
-            try {
-                writeLog(httpRequest, HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            } catch (RuntimeException | Error loggingFailure) {
-                if (loggingFailure != failure) {
-                    failure.addSuppressed(loggingFailure);
-                }
-            }
+            logFailure(httpRequest, failure);
             throw failure;
         }
         writeLog(httpRequest, httpResponse.getStatus());
+    }
+
+    private void logFailure(HttpServletRequest request, Throwable failure) {
+        try {
+            writeLog(request, HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+        } catch (RuntimeException | Error loggingFailure) {
+            if (loggingFailure != failure) {
+                failure.addSuppressed(loggingFailure);
+            }
+        }
     }
 
     private void writeLog(HttpServletRequest request, int status) {
