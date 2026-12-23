@@ -1,11 +1,9 @@
 package ru.csu.iit.master2026.oot.hw02di;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@Disabled("Снимите отметку, когда MiniContext будет готов")
 class MiniContextExampleTest {
 
     /** Склад и витрина: витрине нужен склад. */
@@ -29,7 +27,7 @@ class MiniContextExampleTest {
     }
 
     @Test
-    void витрина_получает_тот_же_склад() {
+    void shopReceivesSameStock() {
         MiniContext context = new MiniContext(ShopConfig.class);
 
         assertThat(context.getBean(Shop.class).stock()).isSameAs(context.getBean(Stock.class));

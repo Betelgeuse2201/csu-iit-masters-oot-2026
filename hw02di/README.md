@@ -1,7 +1,8 @@
-# hw02di. Стартовый код ДЗ2, дополнительное задание
+# hw02di. Свой контейнер, дополнительное задание ДЗ2
 
-Каркас своего контейнера: аннотации `@Bean` и `@Prototype`, интерфейс `BeanPostProcessor` готовы,
-методы `MiniContext` бросают `UnsupportedOperationException("TODO")`. Условие — в [hw02/README.md](../hw02/README.md).
+`MiniContext` создаёт бины из методов с `@Bean` и подставляет зависимости по типу.
+Обычный бин создаётся один раз, а бин с `@Prototype` — при каждом запросе.
+Условие приведено в [hw02/README.md](../hw02/README.md).
 
 ## Запуск
 
@@ -9,4 +10,4 @@
 ./mvnw -pl hw02di test
 ```
 
-`MiniContextExampleTest` выключен (`@Disabled`) — снимите, когда появится реализация.
+`MiniContextExampleTest` показывает, как два бина используют один объект.
