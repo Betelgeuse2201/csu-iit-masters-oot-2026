@@ -10,6 +10,7 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.Order;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderItem;
 import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderStatus;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -24,7 +25,8 @@ class OrderScenariosTest {
 
     private final TestInfrastructure infra = new TestInfrastructure();
     private final PlaceOrder placeOrder = new PlaceOrder(infra.orders(), infra.notifier(), TestClocks.DEC_10);
-    private final PayOrder payOrder = new PayOrder(infra.orders(), infra.notifier());
+    private final List<OrderEvent> events = new ArrayList<>();
+    private final PayOrder payOrder = new PayOrder(infra.orders(), events::add);
     private final CancelOrder cancelOrder = new CancelOrder(infra.orders(), infra.notifier());
 
     @Test
@@ -37,24 +39,26 @@ class OrderScenariosTest {
     }
 
     @Test
-    void оплата_не_по_чеку_отклоняется() {
+    void rejectsIncorrectPaymentWithoutPublishingEvent() {
         Order order = placeOrder.place(
                 Order.builder().customer(anna).items(laptop).delivery(new CourierDelivery()));
 
         assertThatThrownBy(() -> payOrder.pay(order.id(), rubles(1)))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(order.status()).isEqualTo(OrderStatus.NEW);
+        assertThat(events).isEmpty();
     }
 
     @Test
-    void отмена_оплаченного_возвращает_деньги() {
+    void paidOrderPublishesEventAndCancellationRefundsPayment() {
         Order order = placeOrder.place(
                 Order.builder().customer(anna).items(laptop).delivery(new CourierDelivery()));
         payOrder.pay(order.id(), rubles(64990));
 
+        assertThat(events).containsExactly(new OrderPaid(order));
         cancelOrder.cancel(order.id());
 
         assertThat(infra.notifier.events).containsExactly(
-                "placed ORD-1", "paid ORD-1", "cancelled ORD-1 refund 64990.00 руб.");
+                "placed ORD-1", "cancelled ORD-1 refund 64990.00 руб.");
     }
 }

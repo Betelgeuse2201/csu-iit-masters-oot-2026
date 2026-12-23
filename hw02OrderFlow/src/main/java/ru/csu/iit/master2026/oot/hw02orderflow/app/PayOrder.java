@@ -8,11 +8,11 @@ import ru.csu.iit.master2026.oot.hw02orderflow.domain.OrderId;
 public final class PayOrder {
 
     private final OrderRepository orders;
-    private final Notifier notifier;
+    private final OrderEvents events;
 
-    public PayOrder(OrderRepository orders, Notifier notifier) {
+    public PayOrder(OrderRepository orders, OrderEvents events) {
         this.orders = orders;
-        this.notifier = notifier;
+        this.events = events;
     }
 
     public void pay(OrderId id, Money amount) {
@@ -24,6 +24,6 @@ public final class PayOrder {
         }
         order.pay();
         orders.save(order);
-        notifier.orderPaid(order);
+        events.publish(new OrderPaid(order));
     }
 }
